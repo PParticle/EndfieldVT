@@ -305,14 +305,20 @@ PageFrame {
             text: "按队伍 1–4 号位展开生成 4 份实例，共享外观与触发器逻辑。无干员位置不显示，此处显示的是 1 号位的状态。"
         }
     }
-    // The value number's place, size and color (icons and bars).
+    // A number's place, size and color (icons and bars): the value
+    // (prefix "value") or the stack count (prefix "stack").
     component ValueStyle: ColumnLayout {
+        id: valueStyle
+        property string prefix: "value"
+        property string title: ""
+        property real sizeFallback: 20
+        property string anchorFallback: "center"
         Layout.fillWidth: true
         spacing: Theme.unit
         FieldRow {
-            label: "锚点位置"
+            label: valueStyle.title + "锚点"
             Choice {
-                role: "valueAnchor"; fallback: "center"
+                role: valueStyle.prefix + "Anchor"; fallback: valueStyle.anchorFallback
                 model: [
                     { label: "中央", value: "center" }, { label: "上", value: "top" }, { label: "下", value: "bottom" },
                     { label: "左", value: "left" }, { label: "右", value: "right" },
@@ -323,22 +329,22 @@ PageFrame {
             NumberField {
                 Layout.leftMargin: Theme.unit
                 from: -640; to: 640; unit: "X"
-                value: editor.value("valueOffsetX", 0)
-                onCommitted: v => editor.roleChanged("valueOffsetX", v)
+                value: editor.value(valueStyle.prefix + "OffsetX", 0)
+                onCommitted: v => editor.roleChanged(valueStyle.prefix + "OffsetX", v)
             }
             NumberField {
                 Layout.leftMargin: Theme.unit
                 from: -360; to: 360; unit: "Y"
-                value: editor.value("valueOffsetY", 0)
-                onCommitted: v => editor.roleChanged("valueOffsetY", v)
+                value: editor.value(valueStyle.prefix + "OffsetY", 0)
+                onCommitted: v => editor.roleChanged(valueStyle.prefix + "OffsetY", v)
             }
         }
         FieldRow {
-            label: "字号"
+            label: valueStyle.title + "字号"
             NumberField {
                 from: 6; to: 200; unit: "px"
-                value: editor.value("valueSize", 20)
-                onCommitted: v => editor.roleChanged("valueSize", v)
+                value: editor.value(valueStyle.prefix + "Size", valueStyle.sizeFallback)
+                onCommitted: v => editor.roleChanged(valueStyle.prefix + "Size", v)
             }
             Label {
                 Layout.leftMargin: Theme.gap
@@ -348,11 +354,10 @@ PageFrame {
             }
             ColorField {
                 id: valueSwatch
-                color: editor.value("valueColor", "#e6e8eb")
-                onClicked: editor.pickColor("valueColor", valueSwatch)
+                color: editor.value(valueStyle.prefix + "Color", "#e6e8eb")
+                onClicked: editor.pickColor(valueStyle.prefix + "Color", valueSwatch)
             }
         }
-        Hint { Layout.leftMargin: editor.labelW; text: "锚点位置基于控件框，X/Y 相对锚点偏移（设计像素）。" }
     }
     component Choice: ThemeComboBox {
         id: choice
@@ -750,7 +755,16 @@ PageFrame {
                         CheckRow { Layout.leftMargin: Theme.gap; text: "层数"; role: "showStacks"; fallback: true }
                     }
                     Hint { Layout.leftMargin: editor.labelW; text: "数值取自当前驱动图标的触发器；层数大于 1 时显示。" }
-                    ValueStyle { visible: editor.value("showTimer", true) }
+                    ValueStyle { visible: editor.value("showTimer", true); title: "数值" }
+                    ValueStyle {
+                        visible: editor.value("showStacks", true)
+                        prefix: "stack"; title: "层数"; sizeFallback: 16; anchorFallback: "bottomRight"
+                    }
+                    Hint {
+                        visible: editor.value("showTimer", true) || editor.value("showStacks", true)
+                        Layout.leftMargin: editor.labelW
+                        text: "锚点基于控件框，X/Y 为相对锚点的偏移（设计像素）。"
+                    }
                 }
 
                 // ---- 外观 (bar)
@@ -990,7 +1004,16 @@ PageFrame {
                         CheckRow { Layout.leftMargin: Theme.gap; text: "层数"; role: "showStacks"; fallback: true }
                     }
                     Hint { Layout.leftMargin: editor.labelW; text: "数值取自当前驱动进度的触发器；层数大于 1 时显示。" }
-                    ValueStyle { visible: editor.value("showTimer", true) }
+                    ValueStyle { visible: editor.value("showTimer", true); title: "数值" }
+                    ValueStyle {
+                        visible: editor.value("showStacks", true)
+                        prefix: "stack"; title: "层数"; sizeFallback: 16; anchorFallback: "bottomRight"
+                    }
+                    Hint {
+                        visible: editor.value("showTimer", true) || editor.value("showStacks", true)
+                        Layout.leftMargin: editor.labelW
+                        text: "锚点基于控件框，X/Y 为相对锚点的偏移（设计像素）。"
+                    }
 
                     Section { text: "位置与尺寸" }
                     FieldRow {
@@ -1336,10 +1359,11 @@ PageFrame {
                         }
                     }
                     FieldRow {
+                        visible: editor.value("showTimer", true)
                         label: "倒计时字号"
                         NumberField {
                             from: 6; to: 200; unit: "px"
-                            value: editor.value("valueSize", 20)
+                            value: editor.value("valueSize", 14)
                             onCommitted: v => editor.roleChanged("valueSize", v)
                         }
                         Label {
@@ -1352,6 +1376,26 @@ PageFrame {
                             id: buffValueSwatch
                             color: editor.value("valueColor", "#e6e8eb")
                             onClicked: editor.pickColor("valueColor", buffValueSwatch)
+                        }
+                    }
+                    FieldRow {
+                        visible: editor.value("showStacks", true)
+                        label: "层数字号"
+                        NumberField {
+                            from: 6; to: 200; unit: "px"
+                            value: editor.value("stackSize", 11)
+                            onCommitted: v => editor.roleChanged("stackSize", v)
+                        }
+                        Label {
+                            Layout.leftMargin: Theme.gap
+                            Layout.preferredWidth: 8 * Theme.unit
+                            text: "颜色"
+                            color: Theme.textDim
+                        }
+                        ColorField {
+                            id: buffStackSwatch
+                            color: editor.value("stackColor", "#e6e8eb")
+                            onClicked: editor.pickColor("stackColor", buffStackSwatch)
                         }
                     }
 

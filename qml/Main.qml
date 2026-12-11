@@ -68,6 +68,8 @@ AppWindow {
             // The value (time left, SP...) on icons and bars: where (an
             // anchor in the box, then an offset), size and color.
             valueAnchor: "center", valueSize: kind === "buffs" ? 14 : 20, valueColor: "#e6e8eb", valueOffsetX: 0, valueOffsetY: 0,
+            // The stack count, the same way (bottom right by default).
+            stackAnchor: "bottomRight", stackSize: kind === "buffs" ? 11 : 16, stackColor: "#e6e8eb", stackOffsetX: 0, stackOffsetY: 0,
             // Texts: what they say (qml/Triggers.qml, composeText) and how.
             textMode: "static", staticText: "文本", textSource: JSON.stringify(Triggers.makeTextSource("buff")),
             textColor: "#ffffff", textOpacity: 100, fontSize: 24, fontBold: true, textAlign: "center",

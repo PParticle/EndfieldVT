@@ -61,6 +61,11 @@ Item {
     required property string valueColor
     required property real valueOffsetX
     required property real valueOffsetY
+    required property string stackAnchor     // as valueAnchor, for the stack count
+    required property real stackSize
+    required property string stackColor
+    required property real stackOffsetX
+    required property real stackOffsetY
     required property string buffUnit        // a buff list (BridgeReader.buffList)
     required property string buffKind
     required property string buffSource
@@ -692,13 +697,20 @@ Item {
         }
         Label {
             z: 1
-            visible: object.follows && object.showStacks && object.state.stacks > 1
-            anchors { right: parent.right; bottom: parent.bottom; margins: 10 * object.drawScale }
+            visible: object.kind !== "text" && object.follows && object.showStacks && object.state.stacks > 1
+            readonly property string a: object.stackAnchor
+            readonly property real pad: 10 * object.drawScale
+            x: (a.endsWith("Left") || a === "left" ? pad
+                : a.endsWith("Right") || a === "right" ? parent.width - width - pad
+                : (parent.width - width) / 2) + object.stackOffsetX * object.drawScale
+            y: (a.startsWith("top") ? pad
+                : a.startsWith("bottom") ? parent.height - height - pad
+                : (parent.height - height) / 2) + object.stackOffsetY * object.drawScale
             text: object.state.stacks
-            color: Theme.text
+            color: object.stackColor
             style: Text.Outline
             styleColor: Theme.frame
-            font.pixelSize: Math.max(10, Theme.heading * object.drawScale)
+            font.pixelSize: Math.max(6, object.stackSize * object.drawScale)
             font.weight: Font.DemiBold
         }
         // A bar: its frame (fill + border) and, separately, the progress over
@@ -976,9 +988,9 @@ Item {
                         visible: object.showStacks && cell.stacks > 1
                         anchors { right: parent.right; bottom: parent.bottom; margins: 2 * object.drawScale }
                         text: cell.stacks
-                        color: Theme.text
+                        color: object.stackColor
                         style: Text.Outline; styleColor: Theme.frame
-                        font.pixelSize: Math.max(6, 11 * object.drawScale)
+                        font.pixelSize: Math.max(6, object.stackSize * object.drawScale)
                         font.weight: Font.DemiBold
                     }
                 }
